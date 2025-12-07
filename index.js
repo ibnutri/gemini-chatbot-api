@@ -31,17 +31,20 @@ app.post("/api/chat", async (req, res) => {
   try {
     if(!Array.isArray(conversation)) throw new Error('messages must be array');
 
-    const contents = conversation.map(({role, text}) => ({
+    const contents = conversation.map(({role, content}) => ({
       role,
-      parts: [{text}]
+      parts: [{text: content}]
     }));
 
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents
+      contents,
+      config: {
+       systemInstruction: "answer as a cat" 
+      }
     });
 
-    res.status(200).json({ message: response.text });
+    res.status(200).json({ result: response.text });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
